@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Телефонные переговоры - Тест</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #e5e8ec;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .slide-container {
+            width: 100%;
+            max-width: 1280px;
+            aspect-ratio: 16/9;
+            background: #f8f9fb;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.12);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .slide-header {
+            background: linear-gradient(135deg, #e31e24 0%, #c41b20 100%);
+            padding: 35px 60px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .header-icon {
+            width: 60px;
+            height: 60px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+        }
+
+        .header-text h1 {
+            color: white;
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .header-text p {
+            color: rgba(255,255,255,0.8);
+            font-size: 16px;
+            margin-top: 4px;
+        }
+
+        /* Main Content */
+        .slide-content {
+            flex: 1;
+            padding: 40px 60px;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        /* Question */
+        .question-block {
+            background: white;
+            border-radius: 18px;
+            padding: 35px 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+            border-left: 5px solid #e31e24;
+        }
+
+        .question-text {
+            font-size: 22px;
+            color: #1a1a1a;
+            font-weight: 700;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        .question-hint {
+            color: #7f8c8d;
+            font-size: 15px;
+            font-style: italic;
+        }
+
+        /* Options */
+        .options-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-bottom: 30px;
+        }
+
+        .option-row {
+            background: white;
+            border: 3px solid #e5e8ec;
+            border-radius: 14px;
+            padding: 22px 28px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .option-row:hover {
+            border-color: #adb5bd;
+            transform: translateX(8px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .option-row.selected {
+            border-color: #e31e24;
+            background: linear-gradient(135deg, #fff5f5 0%, #ffffff 100%);
+            box-shadow: 0 4px 20px rgba(227, 30, 36, 0.2);
+        }
+
+        .option-row.correct {
+            border-color: #28a745;
+            background: linear-gradient(135deg, #d4edda 0%, #ffffff 100%);
+        }
+
+        .option-row.incorrect {
+            border-color: #dc3545;
+            background: linear-gradient(135deg, #f8d7da 0%, #ffffff 100%);
+        }
+
+        .checkbox {
+            width: 34px;
+            height: 34px;
+            border: 3px solid #d0d3d8;
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            background: white;
+            transition: all 0.3s;
+            font-size: 20px;
+            font-weight: 800;
+        }
+
+        .option-row.selected .checkbox {
+            background: #e31e24;
+            border-color: #e31e24;
+            color: white;
+        }
+
+        .option-row.selected .checkbox::after {
+            content: '✓';
+        }
+
+        .option-row.correct .checkbox {
+            background: #28a745;
+            border-color: #28a745;
+            color: white;
+        }
+
+        .option-row.correct .checkbox::after {
+            content: '✓';
+        }
+
+        .option-row.incorrect .checkbox {
+            background: #dc3545;
+            border-color: #dc3545;
+            color: white;
+        }
+
+        .option-row.incorrect .checkbox::after {
+            content: '✕';
+        }
+
+        .option-label {
+            font-size: 19px;
+            color: #2c3e50;
+            font-weight: 600;
+        }
+
+        .option-row.selected .option-label {
+            color: #e31e24;
+        }
+
+        .option-row.correct .option-label {
+            color: #28a745;
+            font-weight: 700;
+        }
+
+        .option-row.incorrect .option-label {
+            color: #dc3545;
+        }
+
+        /* Status indicator */
+        .status-badge {
+            position: absolute;
+            top: 30px;
+            right: 60px;
+            background: white;
+            padding: 12px 24px;
+            border-radius: 50px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #adb5bd;
+        }
+
+        .status-dot.active {
+            background: #e31e24;
+            animation: pulse 2s infinite;
+        }
+
+        .status-dot.success {
+            background: #28a745;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .status-text {
+            font-size: 14px;
+            color: #7f8c8d;
+            font-weight: 500;
+        }
+
+        /* Buttons */
+        .buttons-row {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            padding: 16px 45px;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+        }
+
+        .btn-check {
+            background: linear-gradient(135deg, #e31e24 0%, #c41b20 100%);
+            color: white;
+        }
+
+        .btn-check:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(227, 30, 36, 0.4);
+        }
+
+        .btn-check:disabled {
+            background: #adb5bd;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-reset {
+            background: white;
+            color: #6c757d;
+            border: 2px solid #e5e8ec;
+        }
+
+        .btn-reset:hover {
+            border-color: #adb5bd;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(108, 117, 125, 0.2);
+        }
+
+        /* Feedback */
+        .feedback-box {
+            padding: 30px 35px;
+            border-radius: 16px;
+            display: none;
+            animation: fadeInUp 0.5s ease;
+            margin-bottom: 20px;
+        }
+
+        .feedback-box.show {
+            display: block;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .feedback-box.success {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            border: 2px solid #28a745;
+        }
+
+        .feedback-box.error {
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+            border: 2px solid #dc3545;
+        }
+
+        .feedback-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+            font-size: 20px;
+            font-weight: 800;
+        }
+
+        .feedback-icon {
+            font-size: 28px;
+        }
+
+        .feedback-box.success .feedback-header {
+            color: #155724;
+        }
+
+        .feedback-box.error .feedback-header {
+            color: #721c24;
+        }
+
+        .feedback-body {
+            font-size: 16px;
+            line-height: 1.7;
+        }
+
+        .feedback-box.success .feedback-body {
+            color: #155724;
+        }
+
+        .feedback-box.error .feedback-body {
+            color: #721c24;
+        }
+
+        /* Counter */
+        .counter {
+            text-align: center;
+            font-size: 15px;
+            color: #7f8c8d;
+            margin-bottom: 15px;
+        }
+
+        .counter span {
+            font-weight: 700;
+            color: #e31e24;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .slide-container {
+                aspect-ratio: auto;
+                height: auto;
+            }
+            .slide-header {
+                padding: 25px 30px;
+            }
+            .slide-content {
+                padding: 25px 30px;
+            }
+            .status-badge {
+                top: 20px;
+                right: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="slide-container">
+        <!-- Header -->
+        <div class="slide-header">
+            <div class="header-icon">📞</div>
+            <div class="header-text">
+                <h1>Телефонные переговоры</h1>
+                <p>Интерактивное упражнение</p>
+            </div>
+        </div>
+
+        <!-- Status Badge -->
+        <div class="status-badge">
+            <div class="status-dot" id="statusDot"></div>
+            <span class="status-text" id="statusText">Выберите варианты</span>
+        </div>
+
+        <!-- Content -->
+        <div class="slide-content">
+            <!-- Question -->
+            <div class="question-block">
+                <div class="question-text">
+                    Выберите все способы связи с клиентом, которые соответствуют требованиям безопасности компании:
+                </div>
+                <div class="question-hint">
+                    ✨ Можно выбрать несколько вариантов
+                </div>
+            </div>
+
+            <!-- Counter -->
+            <div class="counter">
+                Выбрано вариантов: <span id="counterText">0</span>
+            </div>
+
+            <!-- Options -->
+            <div class="options-container" id="optionsContainer">
+                <div class="option-row" data-value="cisco" onclick="toggleOption(this)">
+                    <div class="checkbox"></div>
+                    <div class="option-label">CISCO</div>
+                </div>
+
+                <div class="option-row" data-value="max" onclick="toggleOption(this)">
+                    <div class="checkbox"></div>
+                    <div class="option-label">MAX</div>
+                </div>
+
+                <div class="option-row" data-value="workspace" onclick="toggleOption(this)">
+                    <div class="checkbox"></div>
+                    <div class="option-label">Workspace Desktop Edition</div>
+                </div>
+
+                <div class="option-row" data-value="mts" onclick="toggleOption(this)">
+                    <div class="checkbox"></div>
+                    <div class="option-label">МТС Линк</div>
+                </div>
+
+                <div class="option-row" data-value="megafon" onclick="toggleOption(this)">
+                    <div class="checkbox"></div>
+                    <div class="option-label">Корпоративный номер МегаФон</div>
+                </div>
+
+                <div class="option-row" data-value="personal" onclick="toggleOption(this)">
+                    <div class="checkbox"></div>
+                    <div class="option-label">Личный телефон</div>
+                </div>
+            </div>
+
+            <!-- Buttons -->
+            <div class="buttons-row">
+                <button class="btn btn-check" id="checkBtn" onclick="checkAnswer()" disabled>
+                    ✓ Проверить ответ
+                </button>
+                <button class="btn btn-reset" onclick="resetTest()">
+                     Сбросить
+                </button>
+            </div>
+
+            <!-- Feedback -->
+            <div class="feedback-box" id="feedback">
+                <div class="feedback-header" id="feedbackHeader"></div>
+                <div class="feedback-body" id="feedbackBody"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedOptions = [];
+        let isChecked = false;
+
+        // Correct answers
+        const CORRECT_ANSWERS = ['cisco', 'workspace', 'megafon'];
+
+        function toggleOption(element) {
+            if (isChecked) return;
+
+            const value = element.getAttribute('data-value');
+            
+            if (selectedOptions.includes(value)) {
+                selectedOptions = selectedOptions.filter(opt => opt !== value);
+                element.classList.remove('selected');
+            } else {
+                selectedOptions.push(value);
+                element.classList.add('selected');
+            }
+
+            updateCounter();
+            updateStatus();
+        }
+
+        function updateCounter() {
+            document.getElementById('counterText').textContent = selectedOptions.length;
+            document.getElementById('checkBtn').disabled = selectedOptions.length === 0;
+        }
+
+        function updateStatus() {
+            const dot = document.getElementById('statusDot');
+            const text = document.getElementById('statusText');
+            
+            if (selectedOptions.length === 0) {
+                dot.className = 'status-dot';
+                text.textContent = 'Выберите варианты';
+            } else {
+                dot.className = 'status-dot active';
+                text.textContent = 'Готово к проверке';
+            }
+        }
+
+        function checkAnswer() {
+            if (selectedOptions.length === 0) return;
+
+            isChecked = true;
+            
+            let correctCount = 0;
+            let incorrectCount = 0;
+
+            // Get all options
+            const allOptions = document.querySelectorAll('.option-row');
+            
+            allOptions.forEach(option => {
+                const value = option.getAttribute('data-value');
+                
+                if (CORRECT_ANSWERS.includes(value)) {
+                    // This is a correct answer
+                    if (selectedOptions.includes(value)) {
+                        option.classList.add('correct');
+                        correctCount++;
+                    }
+                } else {
+                    // This is an incorrect answer
+                    if (selectedOptions.includes(value)) {
+                        option.classList.add('incorrect');
+                        incorrectCount++;
+                    }
+                }
+                
+                // Remove selected styling
+                option.classList.remove('selected');
+            });
+
+            // Update status
+            const dot = document.getElementById('statusDot');
+            const text = document.getElementById('statusText');
+            
+            if (incorrectCount === 0 && correctCount === 3) {
+                dot.className = 'status-dot success';
+                text.textContent = 'Все верно!';
+            } else {
+                dot.className = 'status-dot';
+                dot.style.background = '#dc3545';
+                text.textContent = 'Есть ошибки';
+            }
+
+            // Show feedback
+            const feedback = document.getElementById('feedback');
+            const header = document.getElementById('feedbackHeader');
+            const body = document.getElementById('feedbackBody');
+
+            if (incorrectCount === 0 && correctCount === 3) {
+                feedback.className = 'feedback-box show success';
+                header.innerHTML = '<span class="feedback-icon">🎉</span> Верно!';
+                body.textContent = 'Верно! Эти каналы связи обеспечивают обязательную запись разговоров и соответствуют требованиям ФЗ и внутренним стандартам безопасности.';
+            } else {
+                feedback.className = 'feedback-box show error';
+                header.innerHTML = '<span class="feedback-icon">⚠️</span> Обратите внимание:';
+                body.textContent = 'Обратите внимание: личные телефоны и сторонние мессенджеры (MAX, МТС Линк) не обеспечивают фиксацию разговоров. Их использование нарушает требования безопасности. Разрешены только корпоративные каналы: CISCO, Workspace и корпоративный номер МегаФон.';
+            }
+
+            // Disable check button
+            document.getElementById('checkBtn').disabled = true;
+        }
+
+        function resetTest() {
+            selectedOptions = [];
+            isChecked = false;
+
+            const allOptions = document.querySelectorAll('.option-row');
+            allOptions.forEach(option => {
+                option.classList.remove('selected', 'correct', 'incorrect');
+            });
+
+            document.getElementById('feedback').classList.remove('show');
+            document.getElementById('counterText').textContent = '0';
+            document.getElementById('checkBtn').disabled = true;
+
+            // Reset status
+            const dot = document.getElementById('statusDot');
+            dot.className = 'status-dot';
+            dot.style.background = '';
+            document.getElementById('statusText').textContent = 'Выберите варианты';
+        }
+
+        // Keyboard support
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !isChecked && selectedOptions.length > 0) {
+                checkAnswer();
+            }
+        });
+    </script>
+</body>
+</html>
