@@ -2,409 +2,614 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<title>Телефонные переговоры — Интерактивное упражнение</title>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+<title>Карточка клиента в CRM</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+  
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #e8e8e8;
+  }
   
   body {
-    font-family: 'Montserrat', sans-serif;
-    background: #f0f2f5;
     display: flex;
-    justify-content: center;
     align-items: center;
-    min-height: 100vh;
-    padding: 20px;
+    justify-content: center;
+    padding: 12px;
   }
   
-  .slide {
-    width: 1280px;
-    height: 720px;
-    background: #ffffff;
-    border-radius: 12px;
+  .crm-card {
+    width: 100%;
+    max-width: 900px;
+    height: 100%;
+    max-height: 620px;
+    background: white;
+    border-radius: 6px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.12);
     overflow: hidden;
-    box-shadow: 0 8px 32px rgba(0,0,0,0.12);
     display: flex;
     flex-direction: column;
+    position: relative;
   }
   
-  .header {
-    background: #c8102e;
-    color: #fff;
-    padding: 24px 48px;
+  .crm-header {
+    background: #1a73e8;
+    color: white;
+    padding: 10px 18px;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-shrink: 0;
   }
   
-  .header-title {
-    font-size: 28px;
-    font-weight: 700;
-  }
-  
-  .header-subtitle {
-    font-size: 14px;
-    font-weight: 400;
-    opacity: 0.9;
-    margin-top: 4px;
-  }
-  
-  .header-badge {
-    background: rgba(255,255,255,0.2);
-    padding: 8px 16px;
-    border-radius: 20px;
-    font-size: 13px;
-    font-weight: 600;
-  }
-  
-  .content {
-    flex: 1;
-    padding: 32px 48px;
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-  }
-  
-  .question-card {
-    background: #fafafa;
-    border: 1px solid #e5e7eb;
-    border-radius: 8px;
-    padding: 20px 24px;
-  }
-  
-  .question-text {
-    font-size: 20px;
-    font-weight: 600;
-    color: #1a1a1a;
-    line-height: 1.4;
-  }
-  
-  .question-hint {
-    font-size: 13px;
-    color: #6b7280;
-    margin-top: 6px;
-  }
-  
-  .question-hint::before {
-    content: '✨ ';
-  }
-  
-  .counter {
-    text-align: center;
-    font-size: 14px;
-    color: #6b7280;
+  .crm-header h2 { font-size: 14px; font-weight: 600; }
+  .crm-header .badge {
+    background: rgba(255,255,255,0.25);
+    padding: 3px 10px;
+    border-radius: 3px;
+    font-size: 10px;
     font-weight: 500;
   }
   
-  .counter strong {
-    color: #c8102e;
+  .client-info {
+    padding: 10px 18px;
+    border-bottom: 1px solid #e0e0e0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  
+  .info-item label {
+    display: block;
+    font-size: 10px;
+    color: #6b6b6b;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+  
+  .info-item .value {
+    font-size: 14px;
+    color: #2c2c2c;
+    font-weight: 600;
+  }
+  
+  .calendar-section {
+    padding: 12px 18px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  
+  .calendar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    flex-shrink: 0;
+  }
+  
+  .calendar-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: #2c2c2c;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  
+  .calendar-title::before {
+    content: '📅';
+    font-size: 14px;
+  }
+  
+  .contact-type {
+    background: #e8f0fe;
+    color: #1a73e8;
+    padding: 3px 10px;
+    border-radius: 3px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  
+  .week-label {
+    text-align: center;
+    font-size: 11px;
+    color: #6b6b6b;
+    margin-bottom: 8px;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+  
+  .calendar {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    flex: 1;
+    min-height: 0;
+  }
+  
+  .day {
+    background: #f5f5f5;
+    border: 1px solid #e0e0e0;
+    border-radius: 3px;
+    padding: 3px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 0;
+  }
+  
+  .day-name {
+    font-size: 8px;
+    color: #6b6b6b;
+    font-weight: 600;
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+  
+  .day-number {
+    font-size: 14px;
     font-weight: 700;
-    font-size: 16px;
+    color: #2c2c2c;
+    margin: 1px 0;
+    flex-shrink: 0;
+  }
+  
+  .day-events {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    justify-content: flex-end;
+  }
+  
+  .event {
+    font-size: 7px;
+    padding: 1px 2px;
+    border-radius: 2px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+  
+  .event-call {
+    background: #fce8e6;
+    color: #c5221f;
+  }
+  
+  .event-sms {
+    background: #fef7e0;
+    color: #e37400;
+  }
+  
+  .event-direction {
+    font-size: 6px;
+    padding: 1px 2px;
+    border-radius: 2px;
+    font-weight: 700;
+    background: #1a73e8;
+    color: white;
+    flex-shrink: 0;
+  }
+  
+  .day.today {
+    border-color: #1a73e8;
+    background: #e8f0fe;
+  }
+  
+  .day.today .day-number { color: #1a73e8; }
+  .day.today .day-events {
+    font-size: 8px;
+    color: #1a73e8;
+    font-weight: 600;
+  }
+  
+  .legend {
+    display: flex;
+    gap: 16px;
+    padding: 8px 12px;
+    background: #f5f5f5;
+    border-radius: 4px;
+    margin-top: 10px;
+    font-size: 11px;
+    flex-shrink: 0;
+    align-items: center;
+  }
+  
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: #4a4a4a;
+  }
+  
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+  
+  .legend-dot.call { background: #fce8e6; border: 1px solid #c5221f; }
+  .legend-dot.sms { background: #fef7e0; border: 1px solid #e37400; }
+  
+  .legend-direction {
+    font-size: 9px;
+    padding: 2px 6px;
+    border-radius: 2px;
+    font-weight: 700;
+    background: #1a73e8;
+    color: white;
+    margin-left: 8px;
+  }
+  
+  .action-area {
+    padding: 10px 18px 14px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  
+  .btn {
+    padding: 10px 28px;
+    border: none;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: #3a9a9a;
+    color: white;
+  }
+  
+  .btn:hover {
+    background: #2d7a7a;
+    box-shadow: 0 2px 6px rgba(58,154,154,0.3);
+  }
+  
+  .btn.hidden { display: none; }
+  
+  /* Модальное окно поверх карточки */
+  .modal-overlay {
+    display: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(44, 44, 44, 0.75);
+    z-index: 100;
+    padding: 16px;
+    overflow: hidden;
+  }
+  
+  .modal-overlay.active { display: flex; align-items: center; justify-content: center; animation: fadeIn 0.25s; }
+  
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  
+  .modal {
+    background: white;
+    border-radius: 6px;
+    padding: 18px;
+    max-width: 520px;
+    width: 100%;
+    max-height: 90%;
+    overflow-y: auto;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+    animation: slideUp 0.25s;
+  }
+  
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  
+  .modal-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: #2c2c2c;
+    margin-bottom: 12px;
+    line-height: 1.4;
   }
   
   .options {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 7px;
+    margin-bottom: 12px;
   }
   
   .option {
-    background: #fff;
-    border: 2px solid #e5e7eb;
-    border-radius: 8px;
-    padding: 16px 20px;
-    display: flex;
-    align-items: center;
-    gap: 14px;
+    background: white;
+    border: 2px solid #e0e0e0;
+    border-radius: 4px;
+    padding: 10px 12px;
     cursor: pointer;
     transition: all 0.2s;
-    font-size: 16px;
-    font-weight: 600;
-    color: #1a1a1a;
-    user-select: none;
+    text-align: left;
+    font-size: 12px;
+    color: #2c2c2c;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    line-height: 1.4;
   }
   
   .option:hover {
-    border-color: #c8102e;
-    background: #fef2f4;
+    border-color: #3a9a9a;
+    background: #f0f8f8;
   }
   
-  .option.selected {
-    border-color: #c8102e;
-    background: #fef2f4;
-  }
-  
-  .checkbox {
+  .option .letter {
+    background: #3a9a9a;
+    color: white;
     width: 22px;
     height: 22px;
-    border: 2px solid #d1d5db;
-    border-radius: 5px;
-    flex-shrink: 0;
+    border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: all 0.2s;
-  }
-  
-  .option.selected .checkbox {
-    background: #c8102e;
-    border-color: #c8102e;
-  }
-  
-  .checkbox::after {
-    content: '✓';
-    color: white;
-    font-size: 14px;
     font-weight: 700;
-    opacity: 0;
-    transition: opacity 0.2s;
+    font-size: 11px;
+    flex-shrink: 0;
   }
   
-  .option.selected .checkbox::after {
-    opacity: 1;
+  .option.correct {
+    border-color: #188038;
+    background: #e6f4ea;
   }
+  .option.correct .letter { background: #188038; }
   
-  .actions {
-    display: flex;
-    gap: 12px;
-    justify-content: center;
-    margin-top: 8px;
+  .option.wrong {
+    border-color: #e31e24;
+    background: #fce8e6;
   }
+  .option.wrong .letter { background: #e31e24; }
   
-  .btn {
-    padding: 12px 32px;
-    border: none;
-    border-radius: 8px;
-    font-family: 'Montserrat', sans-serif;
-    font-size: 15px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s;
-  }
+  .option.disabled { pointer-events: none; opacity: 0.7; }
   
-  .btn-check {
-    background: #c8102e;
-    color: white;
-  }
-  
-  .btn-check:hover {
-    background: #a00d26;
-  }
-  
-  .btn-reset {
-    background: #f3f4f6;
-    color: #374151;
-    border: 2px solid #d1d5db;
-  }
-  
-  .btn-reset:hover {
-    background: #e5e7eb;
-  }
-  
-  .result {
-    border-radius: 8px;
-    padding: 20px 24px;
-    margin-top: 12px;
+  .feedback {
     display: none;
-  }
-  
-  .result.show {
-    display: block;
-    animation: slideIn 0.3s ease;
-  }
-  
-  @keyframes slideIn {
-    from { opacity: 0; transform: translateY(-10px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-  
-  .result.success {
-    background: #f0fdf4;
-    border: 2px solid #22c55e;
-  }
-  
-  .result.error {
-    background: #fef2f2;
-    border: 2px solid #dc2626;
-  }
-  
-  .result-title {
-    font-size: 18px;
-    font-weight: 700;
-    margin-bottom: 8px;
-  }
-  
-  .result.success .result-title {
-    color: #166534;
-  }
-  
-  .result.error .result-title {
-    color: #dc2626;
-  }
-  
-  .result-text {
-    font-size: 14px;
+    padding: 10px 12px;
+    border-radius: 4px;
+    margin-top: 12px;
+    font-size: 12px;
     line-height: 1.5;
   }
   
-  .result.success .result-text {
-    color: #166534;
+  .feedback.active { display: block; animation: fadeIn 0.25s; }
+  
+  .feedback.success {
+    background: #e6f4ea;
+    border-left: 3px solid #188038;
+    color: #137333;
   }
   
-  .result.error .result-text {
-    color: #dc2626;
+  .feedback.error {
+    background: #fce8e6;
+    border-left: 3px solid #e31e24;
+    color: #a50e0e;
   }
+  
+  .feedback strong { display: block; margin-bottom: 4px; }
   
   .next-hint {
-    background: #fef3c7;
-    border: 2px solid #f59e0b;
-    border-radius: 8px;
-    padding: 16px 20px;
-    margin-top: 12px;
-    text-align: center;
-    font-size: 14px;
-    font-weight: 600;
-    color: #92400e;
     display: none;
+    margin-top: 12px;
+    padding: 10px;
+    background: #e8f4f4;
+    border: 1px solid #3a9a9a;
+    border-radius: 4px;
+    font-size: 12px;
+    color: #2d7a7a;
+    text-align: center;
+    font-weight: 500;
   }
   
-  .next-hint.show {
-    display: block;
-    animation: slideIn 0.3s ease;
-  }
-  
-  .next-hint::before {
-    content: '➡️ ';
-  }
+  .next-hint.active { display: block; animation: fadeIn 0.25s; }
+  .next-hint::before { content: '➡️ '; }
 </style>
 </head>
 <body>
 
-<div class="slide">
-  
-  <div class="header">
-    <div>
-      <div class="header-title">Телефонные переговоры</div>
-      <div class="header-subtitle">Интерактивное упражнение</div>
-    </div>
-    <div class="header-badge">Выберите варианты</div>
+<div class="crm-card">
+  <!-- Шапка карточки -->
+  <div class="crm-header">
+    <h2>Карточка клиента · CRM</h2>
+    <span class="badge">Вкладка «Общая информация»</span>
   </div>
   
-  <div class="content">
-    
-    <div class="question-card">
-      <div class="question-text">
-        Выберите все способы связи с клиентом, которые соответствуют требованиям безопасности компании:
-      </div>
-      <div class="question-hint">Можно выбрать несколько вариантов</div>
+  <!-- Информация о клиенте -->
+  <div class="client-info">
+    <div class="info-item">
+      <label>ФИО должника</label>
+      <div class="value">Петров А.В.</div>
     </div>
-    
-    <div class="counter">
-      Выбрано вариантов: <strong id="counter">0</strong>
+    <div class="info-item">
+      <label>Сумма сальдо</label>
+      <div class="value">300 000,00 ₽</div>
     </div>
-    
-    <div class="options">
-      <div class="option" data-value="cisco" onclick="toggleOption(this)">
-        <div class="checkbox"></div>
-        CISCO
-      </div>
-      <div class="option" data-value="max" onclick="toggleOption(this)">
-        <div class="checkbox"></div>
-        MAX
-      </div>
-      <div class="option" data-value="workspace" onclick="toggleOption(this)">
-        <div class="checkbox"></div>
-        Workspace Desktop Edition
-      </div>
-      <div class="option" data-value="mts" onclick="toggleOption(this)">
-        <div class="checkbox"></div>
-        МТС Линк
-      </div>
-      <div class="option" data-value="megafon" onclick="toggleOption(this)">
-        <div class="checkbox"></div>
-        Корпоративный номер МегаФон
-      </div>
-      <div class="option" data-value="personal" onclick="toggleOption(this)">
-        <div class="checkbox"></div>
-        Личный телефон
-      </div>
-    </div>
-    
-    <div class="actions">
-      <button class="btn btn-check" onclick="checkAnswer()">Проверить</button>
-      <button class="btn btn-reset" onclick="resetAnswer()">Сбросить</button>
-    </div>
-    
-    <div class="result" id="result">
-      <div class="result-title" id="resultTitle"></div>
-      <div class="result-text" id="resultText"></div>
-    </div>
-    
-    <div class="next-hint" id="nextHint">
-      Нажмите «Далее» на плеере курса, чтобы продолжить изучение
-    </div>
-    
   </div>
   
+  <!-- Календарь взаимодействий -->
+  <div class="calendar-section">
+    <div class="calendar-header">
+      <div class="calendar-title">Календарь взаимодействий</div>
+      <div class="contact-type">Исходящий контакт с оператором</div>
+    </div>
+    <div class="week-label">Пн 27.01 — Вс 02.02</div>
+    
+    <div class="calendar">
+      <div class="day">
+        <div class="day-name">ПН</div>
+        <div class="day-number">27</div>
+        <div class="day-events">
+          <div class="event event-call">
+            <span class="event-direction">ИСХ</span>
+            📞 Звонок
+          </div>
+        </div>
+      </div>
+      <div class="day">
+        <div class="day-name">ВТ</div>
+        <div class="day-number">28</div>
+        <div class="day-events">
+          <div class="event event-sms">
+            <span class="event-direction">ИСХ</span>
+            💬 SMS
+          </div>
+        </div>
+      </div>
+      <div class="day">
+        <div class="day-name">СР</div>
+        <div class="day-number">29</div>
+        <div class="day-events">
+          <div class="event event-call">
+            <span class="event-direction">ИСХ</span>
+            📞 Звонок
+          </div>
+        </div>
+      </div>
+      <div class="day today">
+        <div class="day-name">ЧТ</div>
+        <div class="day-number">30</div>
+        <div class="day-events">СЕГОДНЯ</div>
+      </div>
+      <div class="day">
+        <div class="day-name">ПТ</div>
+        <div class="day-number">31</div>
+        <div class="day-events"></div>
+      </div>
+      <div class="day">
+        <div class="day-name">СБ</div>
+        <div class="day-number">01</div>
+        <div class="day-events"></div>
+      </div>
+      <div class="day">
+        <div class="day-name">ВС</div>
+        <div class="day-number">02</div>
+        <div class="day-events"></div>
+      </div>
+    </div>
+    
+    <!-- Легенда -->
+    <div class="legend">
+      <div class="legend-item">
+        <div class="legend-dot call"></div>
+        <span>Телефонный разговор</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-dot sms"></div>
+        <span>SMS-сообщение</span>
+      </div>
+      <div class="legend-direction">ИСХ</div>
+      <span style="font-size: 10px; color: #6b6b6b; margin-left: 4px;">— исходящий</span>
+    </div>
+  </div>
+  
+  <!-- Кнопка принятия решения -->
+  <div class="action-area">
+    <button class="btn" id="decisionBtn" onclick="showDecision()">
+      Принять решение по контакту
+    </button>
+  </div>
+  
+  <!-- Модальное окно поверх карточки -->
+  <div class="modal-overlay" id="decisionModal">
+    <div class="modal">
+      <div class="modal-title">
+        Виктор Сергеевич ждёт решение: как действовать законно, не нарушая ФЗ-230?
+      </div>
+      
+      <div class="options" id="options">
+        <div class="option" onclick="selectOption(this, false, 'A')">
+          <div class="letter">А</div>
+          <div>Позвонить Петрову сейчас — клиент крупный, разберёмся с лимитами потом</div>
+        </div>
+        <div class="option" onclick="selectOption(this, true, 'B')">
+          <div class="letter">Б</div>
+          <div>Отправить SMS (лимит по SMS не исчерпан) и дождаться восстановления лимитов на звонки в следующую неделю</div>
+        </div>
+        <div class="option" onclick="selectOption(this, false, 'В')">
+          <div class="letter">В</div>
+          <div>Позвонить с личного номера или через WhatsApp, чтобы не «светить» лимиты в CRM</div>
+        </div>
+        <div class="option" onclick="selectOption(this, false, 'Г')">
+          <div class="letter">Г</div>
+          <div>Ничего не делать — ждать понедельника, пока лимиты обнулятся</div>
+        </div>
+      </div>
+      
+      <!-- Обратная связь -->
+      <div class="feedback" id="feedback"></div>
+      
+      <!-- Подсказка "Далее" -->
+      <div class="next-hint" id="nextHint">
+        Нажмите кнопку «Далее» в плеере курса, чтобы продолжить
+      </div>
+    </div>
+  </div>
 </div>
 
 <script>
-  let selectedOptions = [];
-  const correctAnswers = ['cisco', 'workspace', 'megafon'];
-  
-  function toggleOption(element) {
-    const value = element.getAttribute('data-value');
-    
-    if (selectedOptions.includes(value)) {
-      selectedOptions = selectedOptions.filter(opt => opt !== value);
-      element.classList.remove('selected');
-    } else {
-      selectedOptions.push(value);
-      element.classList.add('selected');
-    }
-    
-    document.getElementById('counter').textContent = selectedOptions.length;
-    hideResult();
+  function showDecision() {
+    document.getElementById('decisionBtn').classList.add('hidden');
+    document.getElementById('decisionModal').classList.add('active');
   }
   
-  function checkAnswer() {
-    const resultDiv = document.getElementById('result');
-    const resultTitle = document.getElementById('resultTitle');
-    const resultText = document.getElementById('resultText');
-    const nextHint = document.getElementById('nextHint');
+  function selectOption(element, isCorrect, letter) {
+    const options = document.querySelectorAll('.option');
+    options.forEach(opt => opt.classList.add('disabled'));
     
-    selectedOptions.sort();
-    correctAnswers.sort();
+    element.classList.add(isCorrect ? 'correct' : 'wrong');
     
-    const isCorrect = JSON.stringify(selectedOptions) === JSON.stringify(correctAnswers);
+    if (!isCorrect) {
+      options.forEach(opt => {
+        if (opt.onclick.toString().includes('true')) {
+          opt.classList.add('correct');
+        }
+      });
+    }
     
+    const feedback = document.getElementById('feedback');
     if (isCorrect) {
-      resultDiv.className = 'result success show';
-      resultTitle.textContent = '🟢 Верно!';
-      resultText.textContent = 'Эти каналы связи обеспечивают обязательную запись разговоров и соответствуют требованиям ФЗ и внутренним стандартам безопасности.';
-      nextHint.classList.add('show');
+      feedback.className = 'feedback active success';
+      feedback.innerHTML = `
+        <strong>✅ Верно!</strong>
+        Вы правильно проанализировали календарь: звонки на этой неделе исчерпаны (2 из 2 по ст. 7 ФЗ-230), 
+        но лимит SMS ещё позволяет отправить сообщение (1 из 4). Это законный и эффективный способ 
+        поддерживать контакт с клиентом до восстановления лимитов на звонки в следующую неделю.
+      `;
     } else {
-      const missed = correctAnswers.filter(opt => !selectedOptions.includes(opt));
-      const extra = selectedOptions.filter(opt => !correctAnswers.includes(opt));
-      
-      resultDiv.className = 'result error show';
-      resultTitle.textContent = '🔴 Обратите внимание:';
-      resultText.textContent = 'Личные телефоны и сторонние мессенджеры (MAX, МТС Линк) не обеспечивают фиксацию разговоров. Их использование нарушает требования безопасности. Разрешены только корпоративные каналы: CISCO, Workspace и корпоративный номер МегаФон.';
-      nextHint.classList.remove('show');
+      feedback.className = 'feedback active error';
+      feedback.innerHTML = `
+        <strong>⚠️ Неверно</strong>
+        Посмотрите внимательно на календарь: <strong>звонок сегодня невозможен</strong> — 
+        лимит 2 звонка в неделю уже исчерпан (ПН и СР). Нарушение ст. 7 ФЗ-230 ведёт к штрафу 
+        для компании и депремированию сотрудника. Правильное решение — использовать SMS 
+        (лимит 4 в неделю, использовано только 1) или дождаться следующей недели.
+      `;
     }
-  }
-  
-  function resetAnswer() {
-    selectedOptions = [];
-    document.querySelectorAll('.option').forEach(opt => opt.classList.remove('selected'));
-    document.getElementById('counter').textContent = '0';
-    hideResult();
-  }
-  
-  function hideResult() {
-    const resultDiv = document.getElementById('result');
-    resultDiv.classList.remove('show', 'success', 'error');
-    document.getElementById('nextHint').classList.remove('show');
+    
+    setTimeout(() => {
+      document.getElementById('nextHint').classList.add('active');
+    }, 1000);
   }
 </script>
 
